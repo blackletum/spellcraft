@@ -1,7 +1,7 @@
 FROM ubuntu:latest
 
 ARG TOOLCHAIN_URL="https://github.com/DragonMinded/libdragon/releases/download/toolchain-continuous-prerelease/gcc-toolchain-mips64-x86_64.deb"
-ARG TINY3D_REPO_URL="https://github.com/HailToDodongo/tiny3d.git"
+ARG TINY3D_REPO_URL="https://github.com/lambertjamesd/tiny3d.git"
 
 # Install dependencies
 RUN apt-get update && apt-get install -y \

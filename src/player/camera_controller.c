@@ -186,6 +186,10 @@ void camera_controller_determine_horz_movement(struct camera_controller* control
         angle_delta -= TURN_SPEED;
     }
 
+    if (angle_delta) {
+        controller->look_hint = 0;
+    }
+
     float curr_vel = controller->state_data.follow.horizontal_velocity;
     curr_vel = mathfMoveTowards(
         curr_vel,
@@ -214,6 +218,10 @@ float camera_controller_determine_vert_movement(struct camera_controller* contro
 
     if (buttons.c_up && !buttons.z) {
         angle_delta += TURN_SPEED;
+    }
+
+    if (angle_delta) {
+        controller->look_hint = 0;
     }
 
     float curr_vel = controller->state_data.follow.vertical_angle_vel;
@@ -512,7 +520,11 @@ void camera_controller_update_animation(struct camera_controller* controller) {
 }
 
 entity_id camera_determine_secondary_target(struct camera_controller* controller) {
-    return controller->player->z_target;
+    if (controller->player->z_target) {
+        return controller->player->z_target;
+    }
+
+    return controller->look_hint;
 }
 
 void camera_controller_update(struct camera_controller* controller) {
@@ -590,6 +602,7 @@ void camera_controller_init(struct camera_controller* controller, struct player*
     controller->shake_offset = gZeroVec;
     controller->shake_velocity = gZeroVec;
     controller->min_target_y = CAMERA_Y_UNCONSTRAINED;
+    controller->look_hint = 0;
 
     controller->camera.transform.position = controller->target;
     controller->stable_position = controller->target;

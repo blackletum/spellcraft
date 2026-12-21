@@ -373,10 +373,6 @@ void jelly_update(void* data) {
     if (jelly->transform.scale <= 0.0f) {
         entity_despawn(jelly->health.entity_id);
     }
-
-    if (jelly->collider.collision_group != jelly->collider.entity_id && jelly->collider.velocity.y < 0.0f) {
-        jelly->collider.collision_group = jelly->collider.entity_id;
-    }
 }
 
 void jelly_init(struct jelly* jelly, struct jelly_definition* definition, entity_id id) {
@@ -521,5 +517,14 @@ entity_id jelly_spawn_at(vector3_t* target, vector2_t* rotation) {
     jelly->jump_timer = 0.0f;
 
     return result;
+}
 
+void jelly_electrify(entity_id target) {
+    jelly_t* jelly = entity_get(target);
+    
+    if (!jelly) {
+        return;
+    }
+
+    jelly->is_electified = true;
 }

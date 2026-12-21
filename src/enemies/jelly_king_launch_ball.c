@@ -7,7 +7,7 @@ static dynamic_object_type_t collider = {
 };
 
 static damage_source_t jelly_ball_damage_source = {
-    .amount = 10.0f,
+    .amount = 5.0f,
     .knockback_strength = damage_knockback_with_time(0.75f),
     .type = DAMAGE_TYPE_KNOCKBACK,
 };

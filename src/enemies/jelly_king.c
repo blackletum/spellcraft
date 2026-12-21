@@ -36,7 +36,7 @@
 #define DASH_ACCEL              8.0f
 #define MAX_DASH_SPEED          20.0f
 
-#define BALL_ATTACK_SPEED       10.0f
+#define BALL_ATTACK_SPEED       8.0f
 
 #define DEFAULT_LAUNCH_SPEED    6.0f
 
@@ -84,23 +84,15 @@ static struct spatial_trigger_type jelly_king_vision_type = {
 };
 
 static struct damage_source bite_attack = {
-    .amount = 20.0f,
+    .amount = 5.0f,
     .type = DAMAGE_TYPE_BASH,
     .knockback_strength = 0.0f,
 };
 
 static struct damage_source aoe_attack = {
-    .amount = 10.0f,
+    .amount = 5.0f,
     .type = DAMAGE_TYPE_KNOCKBACK,
     .knockback_strength = damage_knockback_with_time(1.0f),
-};
-
-static vector2_t shoot_offsets[SHOOT_ATTACK_OFFSET_COUNT] = {
-    {0.0f, 1.0f},
-    {0.7f, 0.7f},
-    {1.0f, 0.0f},
-    {0.7f, -0.7f},
-    {0.0f, -1.0f},
 };
 
 contact_t* jelly_king_find_target(struct jelly_king* jelly_king) {
@@ -313,50 +305,28 @@ void jelly_king_bite_attack(struct jelly_king* jelly_king) {
         jelly_king->state_data.bite.did_bite = true;
         jelly_king_set_rotation_speed(jelly_king, MAX_ROTATE_PER_SECOND);
 
-        if (nearest_target) {
+        if (nearest_target && cutscene_actor_is_touching(&jelly_king->cutscene_actor, nearest_target->other_object)) {
             struct Vector3 offset;
             vector3Sub(&nearest_target->point, cutscene_actor_get_pos(&jelly_king->cutscene_actor), &offset);
     
             float distanceSq = vector3MagSqrd2D(&offset);
-    
-            if (distanceSq < BITE_ATTACK_RANGE * BITE_ATTACK_RANGE) {
-                vector3Scale(&offset, &offset, 1.0f / sqrtf(distanceSq));
 
-                damage_info_t damage = {
-                    .amount = bite_attack.amount,
-                    .type = bite_attack.type,
-                    .source = cutscene_actor_get_id(&jelly_king->cutscene_actor),
-                    .knockback_strength = bite_attack.knockback_strength,
-                    .direction = offset,
-                };
-                health_damage_id(nearest_target->other_object, &damage, NULL);
-            }
+            vector3Scale(&offset, &offset, 1.0f / sqrtf(distanceSq));
+
+            damage_info_t damage = {
+                .amount = bite_attack.amount,
+                .type = bite_attack.type,
+                .source = cutscene_actor_get_id(&jelly_king->cutscene_actor),
+                .knockback_strength = bite_attack.knockback_strength,
+                .direction = offset,
+            };
+            health_damage_id(nearest_target->other_object, &damage, NULL);
         }
 
         struct Vector3 forward;
         vector2ToLookDir(cutscene_actor_get_rot(&jelly_king->cutscene_actor), &forward);
         struct Vector3* vel = cutscene_actor_get_vel(&jelly_king->cutscene_actor);
         vector3AddScaled(vel, &forward, BITE_ATTACK_ACCEL, vel);
-    }
-}
-
-void jelly_king_apply_target_offset(struct jelly_king* jelly_king, vector3_t* offset) {
-    vector2_t offset_2d;
-
-    offset_2d.x = offset->x;
-    offset_2d.y = offset->z;
-
-    vector2Normalize(&offset_2d, &offset_2d);
-
-    vector2ComplexMul(&offset_2d, &shoot_offsets[jelly_king->next_lauch_offset], &offset_2d);
-
-    offset->x += offset_2d.x * SHOOT_ATTACK_OFFSET;
-    offset->z += offset_2d.y * SHOOT_ATTACK_OFFSET;
-
-    jelly_king->next_lauch_offset += 1;
-
-    if (jelly_king->next_lauch_offset == SHOOT_ATTACK_OFFSET_COUNT) {
-        jelly_king->next_lauch_offset = 0;
     }
 }
 
@@ -379,11 +349,11 @@ int jelly_king_next_minion(struct jelly_king* jelly_king) {
     return jelly_index;
 }
 
-void jelly_king_fire_jelly(struct jelly_king* jelly_king) {
+entity_id jelly_king_fire_jelly(struct jelly_king* jelly_king) {
     int jelly_index = jelly_king_next_minion(jelly_king);
 
     if (jelly_index == -1) {
-        return;
+        return 0;
     }
     
     struct contact* nearest_target = jelly_king_find_target(jelly_king);
@@ -392,7 +362,6 @@ void jelly_king_fire_jelly(struct jelly_king* jelly_king) {
 
     if (nearest_target) {
         vector3Sub(&nearest_target->point, cutscene_actor_get_pos(&jelly_king->cutscene_actor), &offset);
-        jelly_king_apply_target_offset(jelly_king, &offset);
     } else {
         vector2ToLookDir(cutscene_actor_get_rot(&jelly_king->cutscene_actor), &offset);
         vector3Scale(&offset, &offset, DEFAULT_LAUNCH_SPEED);
@@ -407,6 +376,8 @@ void jelly_king_fire_jelly(struct jelly_king* jelly_king) {
         nearest_target ? nearest_target->other_object : 0,
         jelly_king->cutscene_actor.collider.collision_group
     );
+
+    return jelly_king->minion[jelly_index];
 }
 
 void jelly_king_reaim(struct jelly_king* jelly_king) {
@@ -464,6 +435,7 @@ void jelly_king_teleport(struct jelly_king* jelly_king) {
     if (!cutscene_actor_is_animating(&jelly_king->cutscene_actor)) {
         if (jelly_king->state_data.teleport.did_teleport) {
             jelly_king_choose_ranged_attack(jelly_king);
+            player_get()->camera_controller.look_hint = 0;
         } else {
             vector3_t* player_pos = player_get_position(player_get());
 
@@ -485,6 +457,7 @@ void jelly_king_teleport(struct jelly_king* jelly_king) {
 
             cutscene_actor_run_clip(&jelly_king->cutscene_actor, jelly_king->animations.teleport_end, 0.0f, false);
             jelly_king->state_data.teleport.did_teleport = true;
+            player_get()->camera_controller.look_hint = cutscene_actor_get_id(&jelly_king->cutscene_actor);
         }
     }
 }
@@ -549,8 +522,12 @@ float jelly_king_on_damage(void* data, struct damage_info* damage) {
 
     damage->knockback_strength *= 0.5f;
 
-    if (damage->type & DAMAGE_TYPE_FIRE) {
-        jelly_king_fire_jelly(jelly_king);
+    if ((damage->type & DAMAGE_TYPE_LIGHTING) != 0) {
+        if (jelly_king->lightning_timer == 0) {
+            entity_id spawned = jelly_king_fire_jelly(jelly_king);
+            jelly_electrify(spawned);
+        }
+        jelly_king->lightning_timer = 3;
     }
 
     if (jelly_king->state == JELLY_KING_IDLE) {
@@ -587,6 +564,10 @@ void jelly_king_update(void* data) {
     struct jelly_king* jelly_king = (struct jelly_king*)data;
     if (cutscene_actor_update(&jelly_king->cutscene_actor) || !update_has_layer(UPDATE_LAYER_WORLD)) {
         return;
+    }
+
+    if (jelly_king->lightning_timer > 0) {
+        jelly_king->lightning_timer -= 1;
     }
 
     jelly_king_launch_ball_update(&jelly_king->ball_attack);
@@ -673,7 +654,7 @@ void jelly_king_init(struct jelly_king* jelly_king, struct jelly_king_definition
 
     jelly_king->next_minion = 0;
     jelly_king->last_minion = 0;
-    jelly_king->next_lauch_offset = 0;
+    jelly_king->lightning_timer = 0;
 
     health_init(&jelly_king->health, id, MAX_HEALTH);
     health_set_callback(&jelly_king->health, jelly_king_on_damage, jelly_king);

@@ -79,6 +79,7 @@ struct camera_controller {
     camera_wall_checker_t wall_checker;
     enum camera_controller_state state;
     union camera_controller_state_data state_data;
+    entity_id look_hint;
 };
 
 typedef struct camera_controller camera_controller_t;

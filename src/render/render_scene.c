@@ -188,6 +188,7 @@ void render_scene_remove_step(void* data) {
 
 #define FX_SCALE    32
 
+
 void render_scene_render(T3DViewport* viewport, struct frame_memory_pool* pool) {
     if (!render_scene_camera) {
         return;
@@ -238,6 +239,7 @@ void render_scene_render(T3DViewport* viewport, struct frame_memory_pool* pool) 
 
         if (el->center) {
             vector3_t offset;
+            // got a denormal transform position in the crossing room when coming from above
             vector3Sub(el->center, &render_scene_camera->transform.position, &offset);
     
             for (int plane = 0; el->center && plane < 2; plane += 1) {

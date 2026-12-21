@@ -294,12 +294,12 @@ static struct element_emitter_definition* fire_definitions[] = {
     [ELEMENT_DEF_INDEX(1, 1, 1)] = &lightning_around_definition,
 };
 
-static struct element_emitter_definition* ice_definitions[] = {
-    [ELEMENT_DEF_INDEX(0, 0, 0)] = &ice_definition,
-    // TODO
-    [ELEMENT_DEF_INDEX(0, 0, 1)] = &ice_around_definition,
+static struct element_emitter_definition* water_definitons[] = {
     [ELEMENT_DEF_INDEX(0, 1, 0)] = &water_spray_definition,
+    // TODO
     [ELEMENT_DEF_INDEX(0, 1, 1)] = &water_around_definition,
+    [ELEMENT_DEF_INDEX(0, 0, 0)] = &ice_definition,
+    [ELEMENT_DEF_INDEX(0, 0, 1)] = &ice_around_definition,
 
     // TODO
     [ELEMENT_DEF_INDEX(1, 0, 0)] = &ice_push_definition,
@@ -312,8 +312,8 @@ struct element_emitter_definition* element_emitter_find_def(enum element_type el
     switch (element_type) {
         case ELEMENT_TYPE_FIRE:
             return fire_definitions[ELEMENT_DEF_INDEX(has_air, has_earth, has_ice)];
-        case ELEMENT_TYPE_ICE:
-            return ice_definitions[ELEMENT_DEF_INDEX(has_air, has_fire, has_earth)];
+        case ELEMENT_TYPE_WATER:
+            return water_definitons[ELEMENT_DEF_INDEX(has_air, has_fire, has_earth)];
         default:
             return NULL;
     }

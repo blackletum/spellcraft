@@ -81,7 +81,7 @@ struct jelly_king {
 
     uint8_t next_minion;
     uint8_t last_minion;
-    uint8_t next_lauch_offset;
+    uint8_t lightning_timer;
 };
 
 typedef struct jelly_king jelly_king_t;

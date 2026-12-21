@@ -121,6 +121,12 @@ scene bossfight_cutscene_started: bool = false;
 scene bossfight_cutscene_trigger: entity_id;
 scene bossfight_walk_to: entity_id;
 
+func bossfight_test()
+    spawn bossfight_jelly_king_spawner;
+    show_boss_health "Jelly King", bossfight_jelly_king;
+    bossfight_cutscene_started = true;
+end
+
 func room_bossfight()
     if fire_trials_boss_dead and not bossfight_cutscene_started then
         bossfight_cutscene_started = true;
