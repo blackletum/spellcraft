@@ -54,21 +54,23 @@ void setup() {
     fade_effect_set((color_t){0, 0, 0, 255}, 0.0f);
     fade_effect_set((color_t){0, 0, 0, 0}, 3.0f);
 
-    // scene_queue_next("rom:/scenes/material_testing.scene");
     // scene_queue_next("rom:/scenes/fire_trials.scene#pot_repair");
     // scene_queue_next("rom:/scenes/fire_trials.scene#bossdoor");
     // scene_queue_next("rom:/scenes/fire_trials.scene#test_firespinroom");
-    scene_queue_next("rom:/scenes/fire_trials.scene#test");
+    // scene_queue_next("rom:/scenes/fire_trials.scene#boxroom");
+    // scene_queue_next("rom:/scenes/fire_trials.scene#runehallway");
     // scene_queue_next("rom:/scenes/fire_trials.scene#vinewalk");
-	
+    // scene_queue_next("rom:/scenes/fire_trials.scene#crossing");
+
     // scene_queue_next("rom:/scenes/fire_trials.scene#default");
+
     // scene_queue_next("rom:/scenes/overworld_test.scene");
     // scene_queue_next("rom:/scenes/ability_testing.scene");
     // scene_queue_next("rom:/scenes/material_testing.scene");
     // scene_queue_next("rom:/scenes/textuare_stresstest.scene");
     // scene_queue_next("rom:/scenes/playerhome_basement.scene");
     // scene_queue_next("rom:/scenes/StartArea_ForestWest.scene#west");
-    // scene_queue_next("rom:/scenes/StartArea_TempleOutside.scene");
+    scene_queue_next("rom:/scenes/StartArea_TempleOutside.scene");
 
     current_scene = scene_load(scene_get_next());
 
@@ -332,7 +334,7 @@ int main(void)
     display_init(custom_res, DEPTH_16_BPP, 3, GAMMA_NONE, FILTERS_DISABLED);
     // display_set_fps_limit(30.0f);
 
-	*(volatile uint32_t*)0xA4400000 |= 0x300; //disables resampling on the VI
+	// *(volatile uint32_t*)0xA4400000 |= 0x300; //disables resampling on the VI
 	
 	rdpq_init();
     t3d_init((T3DInitParams){});

@@ -29,9 +29,16 @@ end
 scene rune_hallway_elevator_active: bool = false;
 scene rune_room_unlocked: bool = true;
 scene rune_room_solved: bool = false;
+scene rune_room_trigger: entity_id;
 
 func room_rune()
-    rune_room_unlocked = rune_room_solved;
+	if not rune_room_solved and not are_touching(rune_room_trigger, ENTITY_ID_PLAYER) then
+		rune_room_unlocked = false;
+	end
+
+	if rune_room_solved then
+		rune_room_unlocked = true;
+	end
 end
 
 scene pottery_wheel_spin_0: bool;
