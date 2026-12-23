@@ -27,4 +27,8 @@ void fog_apply_obj_fog(fog_state_t* state, float distance);
 
 fog_state_t fog_get();
 
+static inline bool fog_is_enabled(fog_state_t state) {
+    return state.min != state.max;
+}
+
 #endif

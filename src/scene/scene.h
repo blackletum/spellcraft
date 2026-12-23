@@ -6,6 +6,7 @@
 #include "../render/tmesh.h"
 #include "../collision/mesh_collider.h"
 #include "../resource/incremental_loader.h"
+#include "../render/fog.h"
 
 #include "../player/player.h"
 #include "../overworld/overworld.h"
@@ -97,6 +98,7 @@ struct loaded_room {
     static_particles_t* static_particles;
     loaded_entity_t* entities;
     mesh_collider_t mesh_collider;
+    fog_state_t fog;
     struct scene* scene;
 };
 

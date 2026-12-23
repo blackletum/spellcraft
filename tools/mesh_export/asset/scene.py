@@ -600,6 +600,20 @@ def write_fog(file):
     file.write(struct.pack('>ff', min, max))
     color.write(file)
 
+# matches the layout of fog_state_t in src/render/fog.h
+# a near and far of 0 means the room doesn't have its own fog
+def write_room_fog(room_name: str, file: io.BufferedIOBase):
+    # room_default is always exported, even without a matching collection
+    collection = bpy.data.collections.get(room_name)
+
+    if collection is None or not hasattr(collection, 'room_fog'):
+        file.write(struct.pack('>BBBBff', 0, 0, 0, 0, 0, 0))
+        return
+
+    fog = collection.room_fog
+    material.color_from_vec(fog.color).write(file)
+    file.write(struct.pack('>ff', fog.near, fog.far))
+
 def write_clear_color(file):
     if not hasattr(bpy.context.scene, 'clear_color'):
         file.write(struct.pack('>BBBB', 0, 0, 0, 255))
@@ -778,6 +792,8 @@ def save_room_exports(
             collider.write_out(file)
 
             entities_particles.write_particles(room.particles, file)
+
+            write_room_fog(room.name, file)
 
             write_room_entities(room, variable_context, context, enums, file)
 

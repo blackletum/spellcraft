@@ -18,6 +18,8 @@ struct scene* current_scene;
 #define MAX_SCENE_NAME_LENGTH       64
 #define MAX_ENTRANCE_NAME_LENGTH    32
 
+#define FOG_CHANGE_DURATION         2.0f
+
 static char prev_loaded_scene[MAX_SCENE_NAME_LENGTH];
 static char next_scene_name[MAX_SCENE_NAME_LENGTH];
 static char next_entrance_name[MAX_ENTRANCE_NAME_LENGTH];
@@ -426,6 +428,8 @@ incremental_step_result_t scene_room_load_incremental(incremental_loader_t* load
             return INCREMENTAL_STEP_ONCE;
         }
         case 4: {
+            fread(&room->fog, sizeof(fog_state_t), 1, load_room_file);
+
             fread(&room_source->block_size, sizeof(uint16_t), 1, load_room_file);
             room_source->block = room_source->block_size ? malloc(room_source->block_size) : NULL;
             fread(room_source->block, room_source->block_size, 1, load_room_file);
@@ -477,6 +481,12 @@ incremental_step_result_t scene_room_load_incremental(incremental_loader_t* load
 void scene_room_loaded(void* data, void* resource) {
     loaded_room_t* room = (loaded_room_t*)data;
     room->state = LOADED_ROOM_STATE_LOADED;
+
+    if (fog_is_enabled(room->fog)) {
+        fog_set(FOG_PRIORITY_ROOM, room->fog, FOG_CHANGE_DURATION);
+    } else {
+        fog_clear(FOG_PRIORITY_ROOM, FOG_CHANGE_DURATION);
+    }
 }
 
 loaded_room_t* scene_find_room(struct scene* scene, int room_index) {
@@ -628,6 +638,11 @@ void scene_hide_room(struct scene* scene, int room_index) {
 
             if (room->state == LOADED_ROOM_STATE_LOADED) {
                 scene->last_room = room->room_index;
+                if (fog_is_enabled(room->fog)) {
+                    fog_set(FOG_PRIORITY_ROOM, room->fog, FOG_CHANGE_DURATION);
+                } else {
+                    fog_clear(FOG_PRIORITY_ROOM, FOG_CHANGE_DURATION);
+                }
                 break;
             }
         }

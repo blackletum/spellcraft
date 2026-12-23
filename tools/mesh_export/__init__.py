@@ -14,6 +14,7 @@ def register():
     from .level_editor import scene
     from .level_editor import mat_anim
     from .level_editor import armature
+    from .level_editor import room
     from .level_editor import hot_reload
     from .level_editor import background_load
     link_materials.register()
@@ -22,6 +23,7 @@ def register():
     scene.register()
     mat_anim.register()
     armature.register()
+    room.register()
     hot_reload.register()
     background_load.register()
 
@@ -32,6 +34,7 @@ def unregister():
     from .level_editor import scene
     from .level_editor import mat_anim
     from .level_editor import armature
+    from .level_editor import room
     from .level_editor import hot_reload
     from .level_editor import background_load
     link_materials.unregister()
@@ -40,6 +43,7 @@ def unregister():
     scene.unregister()
     mat_anim.unregister()
     armature.unregister()
+    room.unregister()
     hot_reload.unregister()
     background_load.unregister()
 
