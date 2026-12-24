@@ -14,7 +14,6 @@ struct electric_ball {
     renderable_t renderable;
     dynamic_object_t collision;
     health_t health;
-    element_attr_t attrs[2];
     interactable_t interactable;
 };
 

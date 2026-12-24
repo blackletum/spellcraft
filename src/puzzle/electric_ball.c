@@ -3,9 +3,7 @@
 #include "../render/render_scene.h"
 #include "../collision/collision_scene.h"
 #include "../collision/shapes/sphere.h"
-
-static color_t lit_color = {0x2D, 0xC5, 0xD3, 0xFF};
-static color_t unlit_color = {0x2D, 0x29, 0x24, 0x00};
+#include "../resource/tmesh_cache.h"
 
 #define MAX_PENDING_BALLS   4
 
@@ -21,13 +19,16 @@ union PendingBall {
 static int pending_ball_count = 0;
 static union PendingBall pending_balls[MAX_PENDING_BALLS];
 
+static tmesh_t* lit_mesh;
+static tmesh_t* unlit_mesh;
+
 void electric_ball_set_is_lit(electric_ball_t* ball, bool should_be_lit) {
     if (should_be_lit) {
         ball->collision.collision_layers |= COLLISION_LAYER_LIGHTNING_BALL;
-        ball->attrs[0].color = lit_color;
+        ball->renderable.mesh_render.mesh = lit_mesh;
     } else {
         ball->collision.collision_layers &= ~COLLISION_LAYER_LIGHTNING_BALL;
-        ball->attrs[0].color = unlit_color;
+        ball->renderable.mesh_render.mesh = unlit_mesh;
     }
 }
 
@@ -105,15 +106,8 @@ float electric_ball_on_damage(void* data, struct damage_info* damage) {
 void electric_ball_init(electric_ball_t* ball, struct electric_ball_definition* definition, entity_id entity_id) {
     transformSaInit(&ball->transform, &definition->position, &gRight2, 1.0f);
 
-    renderable_single_axis_init(&ball->renderable, &ball->transform, "rom:/meshes/puzzle/electric_ball.tmesh");
+    renderable_single_axis_init_direct(&ball->renderable, &ball->transform, lit_mesh);
     render_scene_add_renderable(&ball->renderable, 0.5f);
-
-    ball->attrs[0] = (element_attr_t){
-        .type = ELEMENT_ATTR_PRIM_COLOR, 
-        .color = definition->is_energized ? lit_color : unlit_color,
-    };
-    ball->attrs[1].type = ELEMENT_ATTR_NONE;
-    ball->renderable.attrs = &ball->attrs[0];
 
     health_init(&ball->health, entity_id, 0.0f);
     health_set_callback(&ball->health, electric_ball_on_damage, ball);
@@ -130,6 +124,7 @@ void electric_ball_init(electric_ball_t* ball, struct electric_ball_definition* 
     );
 
     collision_scene_add(&ball->collision);
+    electric_ball_set_is_lit(ball, definition->is_energized);
     electric_ball_fulfull_request(ball);
 
     interactable_init(&ball->interactable, entity_id, INTERACT_TYPE_PICKUP, NULL, ball);
@@ -138,7 +133,7 @@ void electric_ball_init(electric_ball_t* ball, struct electric_ball_definition* 
 
 void electric_ball_destroy(electric_ball_t* ball) {
     render_scene_remove(&ball->renderable);
-    renderable_destroy(&ball->renderable);
+    renderable_destroy_direct(&ball->renderable);
     collision_scene_remove(&ball->collision);
     health_destroy(&ball->health);
     electric_ball_remove_fulfullment(ball);
@@ -146,9 +141,11 @@ void electric_ball_destroy(electric_ball_t* ball) {
 }
 
 void electric_ball_common_init() {
-
+    lit_mesh = tmesh_cache_load("rom:/meshes/puzzle/electric_ball.tmesh");
+    unlit_mesh = tmesh_cache_load("rom:/meshes/puzzle/electric_ball_unlit.tmesh");
 }
 
 void electric_ball_common_destroy() {
-
+    tmesh_cache_release(lit_mesh);
+    tmesh_cache_release(unlit_mesh);
 }
