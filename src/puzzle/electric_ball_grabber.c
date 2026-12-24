@@ -5,12 +5,13 @@
 #include "../render/render_scene.h"
 #include "../time/time.h"
 #include "electric_ball.h"
+#include "../resource/tmesh_cache.h"
 
 #define CENTER_OFFSET       1.0f
 #define GRAB_TIME_DELAY     0.5f
 
-static color_t lit_color = {0xAE, 0xD8, 0x25, 0xFF};
-static color_t unlit_color = {0x2A, 0x34, 0x09, 0xFF};
+static tmesh_t* grabber_unlit;
+static tmesh_t* grabber_lit;
 
 static spatial_trigger_type_t grabber_trigger_type = {
     SPATIAL_TRIGGER_SPHERE(1.0f),
@@ -44,13 +45,13 @@ void electric_ball_grabber_update(void* data) {
 
             if (grabber->has_ball_time >= GRAB_TIME_DELAY) {
                 expression_set_bool(grabber->output, true);
-                grabber->attrs[0].color = lit_color;
+                grabber->renderable.mesh_render.mesh = grabber_lit;
             }
         }
     } else {
         if (grabber->has_ball_time >= GRAB_TIME_DELAY) {
             expression_set_bool(grabber->output, false);
-            grabber->attrs[0].color = unlit_color;
+            grabber->renderable.mesh_render.mesh = grabber_unlit;
         } 
         
         if (grabber->has_ball_time > 0.0f) {            
@@ -65,11 +66,7 @@ void electric_ball_grabber_init(electric_ball_grabber_t* grabber, struct electri
     spatial_trigger_init(&grabber->trigger, &grabber->transform, &grabber_trigger_type, COLLISION_LAYER_LIGHTNING_BALL, entity_id);
     collision_scene_add_trigger(&grabber->trigger);
 
-    grabber->attrs[0] = (element_attr_t){.type = ELEMENT_ATTR_PRIM_COLOR, .color = unlit_color};
-    grabber->attrs[1].type = ELEMENT_ATTR_NONE;
-
-    renderable_single_axis_init(&grabber->renderable, &grabber->transform, "rom:/meshes/puzzle/electric_ball_grabber.tmesh");
-    grabber->renderable.attrs = grabber->attrs;
+    renderable_single_axis_init_direct(&grabber->renderable, &grabber->transform, grabber_unlit);
 
     render_scene_add_renderable(&grabber->renderable, 1.0f);
 
@@ -96,9 +93,11 @@ void electric_ball_grabber_destroy(electric_ball_grabber_t* grabber) {
 }
 
 void electric_ball_grabber_common_init() {
-
+    grabber_lit = tmesh_cache_load("rom:/meshes/puzzle/electric_ball_grabber.tmesh");
+    grabber_unlit = tmesh_cache_load("rom:/meshes/puzzle/electric_ball_grabber_unlit.tmesh");
 }
 
 void electric_ball_grabber_common_destroy() {
-
+    tmesh_cache_release(grabber_lit);
+    tmesh_cache_release(grabber_unlit);
 }

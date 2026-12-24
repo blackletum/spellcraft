@@ -14,7 +14,6 @@ struct electric_ball_grabber {
     float has_ball_time;
     boolean_variable output;
     entity_id entity_id;
-    element_attr_t attrs[2];
 };
 
 typedef struct electric_ball_grabber electric_ball_grabber_t;
