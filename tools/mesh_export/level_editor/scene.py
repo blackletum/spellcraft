@@ -2,10 +2,9 @@ import bpy
 
 from .definitions import object_definitions
 
-def _get_music(self, context):
-    result = list(map(lambda x: (x, x, ''), object_definitions.get_music()))
-    result.insert(0, ("none", "none", ""))
-    return result
+def _search_music(self, context, edit_text):
+    search = edit_text.lower()
+    return [name for name in ["none", *object_definitions.get_music()] if search in name.lower()]
 
 enumLightSource = [
     ("none", "None", ""),
@@ -61,8 +60,10 @@ def register():
     bpy.types.Scene.light_source = bpy.props.EnumProperty(
         name="Light source", items=enumLightSource, default="none"
     )
-    bpy.types.Scene.music = bpy.props.EnumProperty(
-        name="Music", items=_get_music
+    # stored as a string, a dynamic enum would save the index into the
+    # music list which changes whenever a music file is added
+    bpy.types.Scene.music = bpy.props.StringProperty(
+        name="Music", default="none", search=_search_music, search_options=set()
     )
     bpy.types.Scene.clear_color = bpy.props.FloatVectorProperty(
         name="Background color",

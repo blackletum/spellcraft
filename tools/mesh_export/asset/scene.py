@@ -665,7 +665,7 @@ def write_scene_music(
         file.write((0).to_bytes(1, 'big'))
         return
 
-    if scene.music == 'none':
+    if scene.music in ('', 'none'):
         file.write((0).to_bytes(1, 'big'))
         return
 
