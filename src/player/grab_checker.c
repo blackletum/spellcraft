@@ -88,14 +88,21 @@ grab_mode_t grab_checker_check_for_grab(grab_checker_t* checker) {
             
             if (!ground || ground->other_object != checker->wall_collider_id || ground->normal.y <= GROUND_LEVEL_TOLERANCE || vector2MagSqr(&offset) >= 0.1f) {
                 checker->climb_timer = 0;
+                #if DEBUG_GRABBER
+                    debugf("!ground %d %d %f %f\n", ground ? ground->other_object : -1, checker->wall_collider_id, ground ? ground->normal.y : -10.0f, vector2MagSqr(&offset));
+                #endif
                 return GRAB_MODE_NONE;
             }
 
             contact_t* curr = checker->collider.active_contacts;
 
+            // check for a slanted wall
             while (curr) {
                 if (fabsf(curr->normal.y) < 0.5f && offset.x * curr->normal.x + offset.y * curr->normal.z < 0.0f) {
                     checker->climb_timer = 0;
+                    #if DEBUG_GRABBER
+                        debugf("slanted wall\n");
+                    #endif
                     return GRAB_MODE_NONE;
                 }
 
@@ -214,11 +221,20 @@ grab_mode_t grab_checker_update(grab_checker_t* checker, dynamic_object_t* playe
 
     if (wall_contact) {
         grab_checker_cast_climb(checker, player_collider, wall_contact, max_grab_height);
+        #if DEBUG_GRABBER
+            debugf("cast wall\n");
+        #endif
     } else if (ground_contact) {
         grab_checker_cast_hang(checker, player_collider, target_direction, ground_contact);
+        #if DEBUG_GRABBER
+            debugf("cast hang\n");
+        #endif
     } else {
         checker->cast_mode = GRAB_MODE_NONE;
         checker->position = gZeroVec;
+        #if DEBUG_GRABBER
+            debugf("no grab\n");
+        #endif
     }
 
     return checker->grab_mode;

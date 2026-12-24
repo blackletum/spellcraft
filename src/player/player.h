@@ -187,6 +187,7 @@ struct player {
 
     vector3_t last_good_footing;
     vector3_t last_footing_normal;
+    vector3_t last_position;
 
     enum player_state state;
     union state_data state_data;

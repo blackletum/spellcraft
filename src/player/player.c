@@ -401,7 +401,7 @@ void player_handle_look(struct player* player, struct Vector3* look_direction) {
     player_look_towards(player, look_direction);
 }
 
-#define MAX_VERTICAL_DELTA      0.01f
+#define MAX_GRAB_VERTICAL_DELTA      0.01f
 
 void player_enter_drop_to_hang(player_t* player) {
     player->state = PLAYER_DROP_TO_HANG;
@@ -1326,15 +1326,13 @@ void player_update_start(struct player* player, struct contact* ground_contact) 
 void player_update_grounded(struct player* player, struct contact* ground_contact) {
     joypad_buttons_t pressed = joypad_get_buttons_pressed(0);
     vector3_t* vel = &player->cutscene_actor.collider.velocity;
+    vector3_t* pos = player_get_position(player);
     struct dynamic_object* collider = &player->cutscene_actor.collider;
  
     entity_id interact_entity_id = 0;
     interactable_t* interactable = player_find_interactable(player, &interact_entity_id);
 
-    enum interact_type last_interaction_type = INTERACT_TYPE_NONE;
-
     if (interactable) {
-        last_interaction_type = interactable_get_type(interactable);
         player->hover_interaction = interact_entity_id;
         if (pressed.a) {
             player_handle_a_action(player, interactable, interact_entity_id);
@@ -1368,7 +1366,7 @@ void player_update_grounded(struct player* player, struct contact* ground_contac
     struct Vector3 target_direction;
     player_get_input_direction(player, &target_direction);
 
-    if (fabsf(vel->y) < MAX_VERTICAL_DELTA && player_check_grab(player, &target_direction, climb_up_data, CLIMB_UP_COUNT)) {
+    if (fabsf(pos->y - player->last_position.y) < MAX_GRAB_VERTICAL_DELTA && player_check_grab(player, &target_direction, climb_up_data, CLIMB_UP_COUNT)) {
         return;
     }
 
@@ -1378,7 +1376,7 @@ void player_update_grounded(struct player* player, struct contact* ground_contac
     if (move_result == GROUND_MOVEMENT_RESULT_FALL) {
         contact_t* shadow_contact = player->cutscene_actor.collider.shadow_contact;
 
-        float fall_height = shadow_contact ? player_get_position(player)->y - shadow_contact->point.y : JUMP_OVERHANG_HEIGHT;
+        float fall_height = shadow_contact ? pos->y - shadow_contact->point.y : JUMP_OVERHANG_HEIGHT;
 
         if (fall_height > JUMP_OVERHANG_HEIGHT) {
             player_enter_falling_state(player);
@@ -1706,6 +1704,8 @@ void player_update(struct player* player) {
         player->cutscene_actor.collider.hit_kill_plane = 0;
     }
 
+    player->last_position = *cutscene_actor_get_pos(&player->cutscene_actor);
+
     if (dynamic_object_is_crushed(&player->cutscene_actor.collider)) {
         debugf("crushed!\n");
     }
@@ -1838,6 +1838,7 @@ void player_init(struct player* player, struct player_definition* definition) {
 
     player->last_good_footing = definition->location;
     player->last_footing_normal = gUp;
+    player->last_position = definition->location;
 
     render_scene_add_renderable(&player->renderable, 2.0f);
     update_add(player, (update_callback)player_update, UPDATE_PRIORITY_PLAYER, UPDATE_LAYER_WORLD | UPDATE_LAYER_CUTSCENE);

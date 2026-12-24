@@ -12,7 +12,6 @@ struct crate {
     struct TransformSingleAxis transform;
     struct renderable renderable;
     struct dynamic_object dynamic_object;
-    struct health health;
     entity_spawner line_path_spawner;
     entity_id line_path_id;
     uint8_t current_edge;

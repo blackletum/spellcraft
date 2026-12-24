@@ -47,11 +47,6 @@ void create_snap_to_path(struct crate* crate) {
 }
 
 void crate_update(struct crate* crate) {
-    if (crate->health.current_health <= 0.0f) {
-        entity_despawn(crate->health.entity_id);
-        return;
-    }
-
     create_snap_to_path(crate);
 }
 
@@ -76,8 +71,6 @@ void crate_init(struct crate* crate, struct crate_definition* definition, entity
     render_scene_add_renderable(&crate->renderable, 1.73f);
     collision_scene_add(&crate->dynamic_object);
 
-    health_init(&crate->health, id, 10.0f);
-
     crate->line_path_spawner = definition->line_mesh;
     crate->line_path_id = 0;
     crate->current_edge = NO_EDGE;
@@ -87,7 +80,6 @@ void crate_destroy(struct crate* crate) {
     render_scene_remove(&crate->renderable);
     renderable_destroy(&crate->renderable);
     collision_scene_remove(&crate->dynamic_object);
-    health_destroy(&crate->health);
     update_remove(crate);
 }
 
